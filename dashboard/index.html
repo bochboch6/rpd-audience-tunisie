@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPD Audience Tunisie</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --card: #0d1520;
+    --border: #1a2840;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --text: #e8f4f8;
+    --muted: #4a6080;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Header ──────────────────────────────────────────────────────────────── */
+  header {
+    padding: 20px 48px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: linear-gradient(90deg, #080c14 0%, #0a1628 100%);
+    flex-shrink: 0;
+  }
+  .logo { font-size: 28px; }
+  header h1 { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+  header p  { font-size: 13px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  /* ── Main split layout ───────────────────────────────────────────────────── */
+  .main-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── Left panel (60%) ───────────────────────────────────────────────────── */
+  .left-panel {
+    flex: 0 0 60%;
+    overflow-y: auto;
+    padding: 32px 40px;
+  }
+  .left-panel::-webkit-scrollbar { width: 4px; }
+  .left-panel::-webkit-scrollbar-track { background: transparent; }
+  .left-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── Right panel (40%) — chatbot ────────────────────────────────────────── */
+  .right-panel {
+    flex: 0 0 40%;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  /* ── Grid helpers ───────────────────────────────────────────────────────── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+  /* ── Cards ──────────────────────────────────────────────────────────────── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  /* ── Filters ────────────────────────────────────────────────────────────── */
+  .filters { display: grid; grid-template-columns: 2fr 1fr auto; gap: 16px; align-items: end; }
+  label { display: block; font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; margin-bottom: 8px; letter-spacing: 1px; }
+  select {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    appearance: none;
+  }
+  select:focus { outline: none; border-color: var(--accent); }
+  .slider-wrap { position: relative; }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 4px;
+    margin-top: 8px;
+  }
+  .heure-val {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  /* ── Buttons ────────────────────────────────────────────────────────────── */
+  button {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 13px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  button:hover { background: #00eeff; transform: translateY(-1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-orange { background: var(--accent2); color: white; }
+  .btn-orange:hover { background: #ff8255; }
+
+  /* ── Stats ──────────────────────────────────────────────────────────────── */
+  .stat-big {
+    text-align: center;
+    padding: 24px;
+    background: var(--bg);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .stat-big .num {
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    line-height: 1;
+  }
+  .stat-big .lbl { font-size: 12px; color: var(--muted); margin-top: 6px; letter-spacing: 1px; }
+
+  /* ── Charts ─────────────────────────────────────────────────────────────── */
+  .chart-box {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+  .chart-box h3 { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; margin-bottom: 16px; letter-spacing: 1px; }
+
+  /* ── LLM recommendation ─────────────────────────────────────────────────── */
+  .llm-filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .llm-output {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    min-height: 120px;
+    white-space: pre-wrap;
+    margin-top: 16px;
+  }
+  input[type=text] {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--accent2); }
+
+  /* ── Misc ───────────────────────────────────────────────────────────────── */
+  .hidden { display: none; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 8px 0 24px; }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     CHATBOT PANEL
+  ══════════════════════════════════════════════════════════════════════════ */
+
+  .chat-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .chat-status-dot {
+    width: 8px;
+    height: 8px;
+    background: #00ff88;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.35; }
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .bubble {
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .bubble-user {
+    background: var(--accent);
+    color: var(--bg);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    font-weight: 700;
+  }
+  .bubble-agent {
+    background: var(--bg);
+    color: var(--text);
+    align-self: flex-start;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .bubble-loading {
+    background: var(--bg);
+    color: var(--muted);
+    align-self: flex-start;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    padding: 8px 20px;
+    letter-spacing: 6px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.2; }
+  }
+
+  .chat-input-area {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  #chat-input {
+    flex: 1;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    margin-bottom: 0;
+    transition: border-color 0.2s;
+  }
+  #chat-input:focus { outline: none; border-color: var(--accent); border-color: var(--accent); }
+  #chat-send {
+    padding: 12px 18px;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📡</div>
+  <div>
+    <h1>RPD AUDIENCE TUNISIE</h1>
+    <p>// Système d'analyse d'audience & recommandation publicitaire</p>
+  </div>
+</header>
+
+<div class="main-layout">
+
+  <!-- ══ LEFT PANEL (60%) ════════════════════════════════════════════════════ -->
+  <div class="left-panel">
+
+    <!-- SECTION 1 : Filtres -->
+    <div class="card">
+      <div class="card-title">Sélection chaîne & horaire</div>
+      <div class="filters">
+        <div>
+          <label>Chaîne TV</label>
+          <select id="sel-chaine"></select>
+        </div>
+        <div class="slider-wrap">
+          <label>Heure de diffusion</label>
+          <div class="heure-val" id="heure-val">20h00</div>
+          <input type="range" id="slider-heure" min="0" max="23" value="20"
+                 oninput="document.getElementById('heure-val').textContent=this.value+'h00'">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button onclick="chargerAudience()">→ Analyser</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 : Stats + Graphiques -->
+    <div id="section-stats" class="hidden">
+      <div class="card">
+        <div class="card-title" id="titre-stats">Audience</div>
+        <div class="grid-3" style="margin-bottom:24px">
+          <div class="stat-big">
+            <div class="num" id="stat-total">—</div>
+            <div class="lbl">FOYERS TOUCHÉS</div>
+          </div>
+          <div class="stat-big">
+            <div class="num" id="stat-top-age">—</div>
+            <div class="lbl">TRANCHE D'ÂGE DOMINANTE</div>
+          </div>
+          <div class="stat-big">
+            <div class="num" id="stat-top-sexe">—</div>
+            <div class="lbl">SEXE DOMINANT</div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="chart-box">
+            <h3>// RÉPARTITION PAR ÂGE</h3>
+            <canvas id="chart-age"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>// RÉPARTITION PAR SEXE</h3>
+            <canvas id="chart-sexe"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>// RÉPARTITION PAR REVENU</h3>
+            <canvas id="chart-revenu"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 : Recommandation -->
+    <div class="card">
+      <div class="card-title">Recommandation IA — Meilleur horaire pub</div>
+      <div class="llm-filters">
+        <div>
+          <label>Chaîne</label>
+          <select id="llm-chaine"></select>
+        </div>
+        <div>
+          <label>Sexe cible</label>
+          <select id="llm-sexe">
+            <option value="">Tous</option>
+            <option value="F">Femmes</option>
+            <option value="H">Hommes</option>
+          </select>
+        </div>
+        <div>
+          <label>Âge cible</label>
+          <select id="llm-age">
+            <option value="">Tous</option>
+            <option value="18-24">18-24 ans</option>
+            <option value="25-34">25-34 ans</option>
+            <option value="35-44">35-44 ans</option>
+            <option value="45+">45+ ans</option>
+          </select>
+        </div>
+        <div>
+          <label>Revenu cible</label>
+          <select id="llm-revenu">
+            <option value="">Tous</option>
+            <option value="faible">Faible</option>
+            <option value="moyen">Moyen</option>
+            <option value="eleve">Élevé</option>
+          </select>
+        </div>
+      </div>
+      <label>Objectif publicitaire</label>
+      <input type="text" id="llm-objectif"
+             placeholder="Ex: Promouvoir une marque de lessive pour femmes au foyer en Tunisie">
+      <button class="btn-orange" onclick="demanderReco()">🤖 Obtenir la recommandation</button>
+      <div class="llm-output" id="llm-output">En attente de votre requête...</div>
+    </div>
+
+  </div><!-- end left-panel -->
+
+  <!-- ══ RIGHT PANEL (40%) — CHATBOT ═════════════════════════════════════════ -->
+  <div class="right-panel">
+
+    <div class="chat-header">
+      <span class="chat-status-dot"></span>
+      🤖 Agent Publicitaire
+    </div>
+
+    <div class="chat-messages" id="chat-messages"></div>
+
+    <div class="chat-input-area">
+      <input type="text" id="chat-input"
+             placeholder="Posez votre question publicitaire..."
+             onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }">
+      <button id="chat-send" onclick="sendChat()">Envoyer →</button>
+    </div>
+
+  </div><!-- end right-panel -->
+
+</div><!-- end main-layout -->
+
+<script>
+const API = 'http://127.0.0.1:8000'
+let charts = {}
+let chatHistory = []
+
+// ── Dashboard init ────────────────────────────────────────────────────────────
+async function init() {
+  const res  = await fetch(`${API}/chaines`)
+  const data = await res.json()
+  ;['sel-chaine','llm-chaine'].forEach(id => {
+    const el = document.getElementById(id)
+    data.chaines.forEach(c => {
+      const o = document.createElement('option')
+      o.value = c; o.textContent = c
+      el.appendChild(o)
+    })
+  })
+  const idx = data.chaines.indexOf('Nessma TV')
+  if (idx >= 0) {
+    document.getElementById('sel-chaine').selectedIndex = idx
+    document.getElementById('llm-chaine').selectedIndex = idx
+  }
+
+  appendBubble('agent',
+    'Bonjour ! Je suis votre agent publicitaire TV tunisien.\n' +
+    'Quel produit voulez-vous promouvoir ?'
+  )
+}
+
+// ── Audience & Charts ─────────────────────────────────────────────────────────
+async function chargerAudience() {
+  const chaine = document.getElementById('sel-chaine').value
+  const heure  = document.getElementById('slider-heure').value
+  const res    = await fetch(`${API}/audience/${encodeURIComponent(chaine)}/${heure}`)
+  const data   = await res.json()
+  if (data.error) { alert(data.error); return }
+
+  document.getElementById('section-stats').classList.remove('hidden')
+  document.getElementById('titre-stats').textContent = `${chaine} — ${heure}h00`
+  document.getElementById('stat-total').textContent = data.total_foyers.toLocaleString()
+
+  const topAge  = Object.entries(data.par_age).sort((a,b) => b[1]-a[1])[0]
+  document.getElementById('stat-top-age').textContent = topAge ? topAge[0] : '—'
+
+  const topSexe = Object.entries(data.par_sexe).sort((a,b) => b[1]-a[1])[0]
+  document.getElementById('stat-top-sexe').textContent =
+    topSexe ? (topSexe[0]==='F' ? 'Femmes' : 'Hommes') : '—'
+
+  pie('chart-age',    data.par_age,    ['#00d4ff','#0099bb','#006688','#003344'])
+  pie('chart-sexe',   data.par_sexe,   ['#ff6b9d','#4488ff'])
+  pie('chart-revenu', data.par_revenu, ['#00d4ff','#ff6b35','#ffd700'])
+}
+
+function pie(id, obj, colors) {
+  if (charts[id]) charts[id].destroy()
+  const ctx = document.getElementById(id).getContext('2d')
+  charts[id] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(obj),
+      datasets: [{ data: Object.values(obj), backgroundColor: colors, borderWidth: 0 }]
+    },
+    options: {
+      plugins: {
+        legend: { labels: { color: '#e8f4f8', font: { family: 'Space Mono', size: 11 } } }
+      },
+      cutout: '65%'
+    }
+  })
+}
+
+async function demanderReco() {
+  const out = document.getElementById('llm-output')
+  out.textContent = '⏳ Analyse en cours...'
+  const body = {
+    chaine:     document.getElementById('llm-chaine').value,
+    objectif:   document.getElementById('llm-objectif').value || 'Maximiser l\'audience',
+    sexe:       document.getElementById('llm-sexe').value   || null,
+    age_groupe: document.getElementById('llm-age').value    || null,
+    revenu:     document.getElementById('llm-revenu').value || null,
+  }
+  const res  = await fetch(`${API}/recommande`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  })
+  const data = await res.json()
+  out.textContent = data.error ? `❌ ${data.error}` : data.recommandation
+}
+
+// ── Chatbot ───────────────────────────────────────────────────────────────────
+function appendBubble(role, text) {
+  const el = document.createElement('div')
+  el.className = role === 'user' ? 'bubble bubble-user' : 'bubble bubble-agent'
+  el.textContent = text
+  const container = document.getElementById('chat-messages')
+  container.appendChild(el)
+  el.scrollIntoView({ behavior: 'smooth' })
+  return el
+}
+
+function showLoading() {
+  const el = document.createElement('div')
+  el.className = 'bubble bubble-loading'
+  el.id = 'chat-loading'
+  el.textContent = '...'
+  const container = document.getElementById('chat-messages')
+  container.appendChild(el)
+  el.scrollIntoView({ behavior: 'smooth' })
+}
+
+function removeLoading() {
+  const el = document.getElementById('chat-loading')
+  if (el) el.remove()
+}
+
+async function sendChat() {
+  const input  = document.getElementById('chat-input')
+  const sendBtn = document.getElementById('chat-send')
+  const msg = input.value.trim()
+  if (!msg || sendBtn.disabled) return
+
+  input.value = ''
+  sendBtn.disabled = true
+
+  appendBubble('user', msg)
+  showLoading()
+
+  // Pass history before this message
+  const historyToSend = [...chatHistory]
+  chatHistory.push({ role: 'user', content: msg })
+
+  try {
+    const res = await fetch(`${API}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, history: historyToSend })
+    })
+    const data = await res.json()
+    removeLoading()
+    const reply = data.response || "Désolé, une erreur s'est produite."
+    appendBubble('agent', reply)
+    chatHistory.push({ role: 'assistant', content: reply })
+  } catch (e) {
+    removeLoading()
+    appendBubble('agent', "❌ Erreur de connexion. Vérifiez que le serveur est démarré.")
+    chatHistory.pop()
+  }
+
+  sendBtn.disabled = false
+  input.focus()
+}
+
+init()
+</script>
+</body>
+</html>
